@@ -1,0 +1,165 @@
+{
+  "orders": {
+    "MX-41": 2800,
+    "MX-42": 2800,
+    "MX-43": 2800
+  },
+  "events": [
+    {
+      "id": "E01",
+      "title": "New format",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-41",
+        "event_id": "pay-a",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800
+      }
+    },
+    {
+      "id": "E02",
+      "title": "Repeated delivery",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-41",
+        "event_id": "pay-a",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800
+      }
+    },
+    {
+      "id": "E03",
+      "title": "Conflicting references",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-42",
+        "event_id": "pay-b",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800,
+        "order_id": "MX-43"
+      }
+    },
+    {
+      "id": "E04",
+      "title": "Changed delivery",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-41",
+        "event_id": "pay-a",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 3000
+      }
+    },
+    {
+      "id": "E05",
+      "title": "Pending capture",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-42",
+        "event_id": "pay-c",
+        "type": "payment.capture",
+        "status": "pending",
+        "amount_minor": 2800
+      }
+    },
+    {
+      "id": "E06",
+      "title": "Legacy delivery",
+      "event": {
+        "version": 1,
+        "market": "X",
+        "event_id": "pay-d",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800,
+        "order_id": "MX-42"
+      }
+    },
+    {
+      "id": "E07",
+      "title": "Amount mismatch",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-43",
+        "event_id": "pay-e",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 28
+      }
+    },
+    {
+      "id": "E08",
+      "title": "Already settled",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-41",
+        "event_id": "pay-f",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800
+      }
+    },
+    {
+      "id": "E09",
+      "title": "Missing reference",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "event_id": "pay-g",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800
+      }
+    },
+    {
+      "id": "E10",
+      "title": "Unknown order",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-99",
+        "event_id": "pay-h",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800
+      }
+    },
+    {
+      "id": "E11",
+      "title": "Unsupported version",
+      "event": {
+        "version": 3,
+        "market": "X",
+        "order_ref": "MX-43",
+        "event_id": "pay-i",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800
+      }
+    },
+    {
+      "id": "E12",
+      "title": "Corrected amount",
+      "event": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-43",
+        "event_id": "pay-e",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800
+      }
+    }
+  ]
+}

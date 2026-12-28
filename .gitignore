@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+out/
+.relay/
+*.sqlite*
+*.log
+.DS_Store

@@ -1,0 +1,18 @@
+{
+  "id": "L01",
+  "synthetic": true,
+  "parser": "legacy-order-reader",
+  "event_id": "pay-a",
+  "attempts": [
+    {
+      "attempt": 1,
+      "http": 422,
+      "missing": "order_id"
+    },
+    {
+      "attempt": 2,
+      "http": 422,
+      "missing": "order_id"
+    }
+  ]
+}

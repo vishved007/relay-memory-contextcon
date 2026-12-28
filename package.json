@@ -1,0 +1,17 @@
+{
+  "name": "relay-memory",
+  "version": "1.0.0",
+  "description": "ContextCon 07 • auditable incident handoffs with Meko MCP",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12.0"
+  },
+  "scripts": {
+    "start": "node src/cli.ts demo",
+    "demo": "node src/cli.ts demo",
+    "test": "node --import ./tests/offline.mjs --test tests/*.test.ts",
+    "relay": "node src/cli.ts"
+  }
+}

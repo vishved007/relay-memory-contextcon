@@ -1,0 +1,141 @@
+{
+  "backend": "fixture",
+  "model": "deterministic lexical policy",
+  "run": "walkthrough",
+  "revision": 3,
+  "comparison": {
+    "corroborated": null,
+    "method": "Unicode lexical tokens",
+    "baseline": 795,
+    "slice": 255,
+    "baseline_answer": {
+      "choice": "Map order_ref to order_id for Market X v2",
+      "citations": [
+        "MX-C2",
+        "MX-R1"
+      ]
+    },
+    "slice_answer": {
+      "choice": "Map order_ref to order_id for Market X v2",
+      "citations": [
+        "MX-C2",
+        "MX-R1"
+      ]
+    },
+    "expected": "Map order_ref to order_id for Market X v2",
+    "equal_and_correct": true,
+    "selected": [
+      {
+        "ref": "Q01",
+        "score": 0.231455
+      },
+      {
+        "ref": "F02",
+        "score": 0.216506
+      },
+      {
+        "ref": "S01",
+        "score": 0.188982
+      },
+      {
+        "ref": "F01",
+        "score": 0.184637
+      },
+      {
+        "ref": "P01",
+        "score": 0.148522
+      },
+      {
+        "ref": "[MX-R5]",
+        "score": 0.09245
+      }
+    ]
+  },
+  "recall": {
+    "k": 3,
+    "hits": 4,
+    "total": 5,
+    "answers": [
+      {
+        "query": "Why map order_ref to order_id instead of increasing retries on HTTP 422?",
+        "target": "D01",
+        "top": [
+          "conversation",
+          "D01",
+          "F01"
+        ],
+        "hit": true
+      },
+      {
+        "query": "Which decision skips the duplicate delivery of pay-a?",
+        "target": "E02",
+        "top": [
+          "E02",
+          "E04",
+          "E06"
+        ],
+        "hit": true
+      },
+      {
+        "query": "What happened when the two references disagreed?",
+        "target": "E03",
+        "top": [
+          "E03",
+          "[MX-R2]",
+          "F02"
+        ],
+        "hit": true
+      },
+      {
+        "query": "How was a pending capture handled?",
+        "target": "E05",
+        "top": [
+          "E05",
+          "P01",
+          "conversation"
+        ],
+        "hit": true
+      },
+      {
+        "query": "Did we keep version 1 orders working?",
+        "target": "E06",
+        "top": [
+          "[MX-R4]",
+          "Q01",
+          "S01"
+        ],
+        "hit": false
+      }
+    ]
+  },
+  "resume": {
+    "at": "2026-12-26T18:27:50.859Z",
+    "verified_source": "shared F03 and ledger",
+    "from": "paused",
+    "next": "E05",
+    "completed": 4,
+    "wall_ms": 65.075,
+    "calls": 7,
+    "tools": [
+      "context_search",
+      "memory_search",
+      "memory_get_all",
+      "artifact_get",
+      "artifact_get",
+      "artifact_get",
+      "knowledgebase_search"
+    ],
+    "session": "90266ea6-8865-4584-b252-d562e799e3df"
+  },
+  "review": {
+    "passed": true,
+    "decisions": 13,
+    "mismatches": [],
+    "orders_paid": [
+      "MX-41",
+      "MX-42",
+      "MX-43"
+    ],
+    "verified_prefix": 4
+  }
+}

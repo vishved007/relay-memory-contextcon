@@ -1,0 +1,24 @@
+{
+  "title": "Market X orders stop at the payment webhook",
+  "market": "X",
+  "impact": "Paid orders stay pending in the synthetic order queue.",
+  "owner": "Integration desk",
+  "expected": "A settled capture should update the matching order once.",
+  "observed": "HTTP 422 on repeated delivery. The parser requires order_id but version 2 sends order_ref.",
+  "evidence": "Replay sample E01 and adapter validation log L01",
+  "rollback": "Disable the Market X adapter and quarantine rejected deliveries.",
+  "open_question": "Can we replay deliveries without recording a second settlement?",
+  "earlier_claim": "The gateway is timing out. Retry all failures.",
+  "contact": "demo-desk@example.invalid",
+  "sample": {
+    "version": 2,
+    "market": "X",
+    "order_ref": "MX-41",
+    "event_id": "pay-a",
+    "type": "payment.capture",
+    "status": "settled",
+    "amount_minor": 2800
+  },
+  "http_status": 422,
+  "missing_field": "order_id"
+}

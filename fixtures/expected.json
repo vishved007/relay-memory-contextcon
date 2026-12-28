@@ -1,0 +1,15 @@
+{
+  "D01": "Map order_ref to order_id for Market X v2",
+  "E01": "Apply",
+  "E02": "Skip duplicate",
+  "E03": "Quarantine",
+  "E04": "Quarantine",
+  "E05": "Review",
+  "E06": "Apply",
+  "E07": "Quarantine",
+  "E08": "Review",
+  "E09": "Quarantine",
+  "E10": "Review",
+  "E11": "Quarantine",
+  "E12": "Apply"
+}

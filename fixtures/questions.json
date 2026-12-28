@@ -1,0 +1,22 @@
+[
+  {
+    "query": "Why map order_ref to order_id instead of increasing retries on HTTP 422?",
+    "target": "D01"
+  },
+  {
+    "query": "Which decision skips the duplicate delivery of pay-a?",
+    "target": "E02"
+  },
+  {
+    "query": "What happened when the two references disagreed?",
+    "target": "E03"
+  },
+  {
+    "query": "How was a pending capture handled?",
+    "target": "E05"
+  },
+  {
+    "query": "Did we keep version 1 orders working?",
+    "target": "E06"
+  }
+]

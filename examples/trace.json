@@ -1,0 +1,1567 @@
+{
+  "ledger": {
+    "version": 1,
+    "run": "walkthrough",
+    "backend": "fixture",
+    "project": "relay-memory",
+    "rev": 3,
+    "phase": "approved",
+    "previous": "9b1a19703ac576172da8588ee8b5a38b31866fe5b228d1dff6ac0b03db8bd8eb",
+    "packet": "71cc8272546f03329cf02902d3825fd24267b39a424a531fdde65aeb4c0d2a8d",
+    "records": [
+      {
+        "supersedes": null,
+        "id": "P01",
+        "kind": "handoff_packet",
+        "title": "Market X orders stop at the payment webhook",
+        "body": "Paid orders stay pending in the synthetic order queue. A settled capture should update the matching order once. Rollback: Disable the Market X adapter and quarantine rejected deliveries.",
+        "confidence": "stated",
+        "evidence_links": [
+          "ticket",
+          "packet-v1"
+        ],
+        "session_id": "da29c3a4-cca7-4ad2-9e39-63308c347eba",
+        "project_id": "relay-memory",
+        "agent_role": "intake",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:49.628Z"
+      },
+      {
+        "supersedes": null,
+        "id": "F01",
+        "kind": "fact",
+        "title": "Market X observation",
+        "body": "HTTP 422 on repeated delivery. The parser requires order_id but version 2 sends order_ref.",
+        "confidence": "stated",
+        "evidence_links": [
+          "ticket.sample",
+          "L01"
+        ],
+        "session_id": "da29c3a4-cca7-4ad2-9e39-63308c347eba",
+        "project_id": "relay-memory",
+        "agent_role": "intake",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:49.629Z"
+      },
+      {
+        "supersedes": null,
+        "id": "F02",
+        "kind": "fact",
+        "title": "Earlier hypothesis",
+        "body": "The gateway is timing out. Retry all failures.",
+        "confidence": "inferred",
+        "evidence_links": [
+          "ticket.earlier_claim"
+        ],
+        "session_id": "da29c3a4-cca7-4ad2-9e39-63308c347eba",
+        "project_id": "relay-memory",
+        "agent_role": "intake",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:49.631Z"
+      },
+      {
+        "supersedes": null,
+        "id": "Q01",
+        "kind": "open_question",
+        "title": "Replay safety",
+        "body": "Can we replay deliveries without recording a second settlement?",
+        "confidence": "stated",
+        "evidence_links": [
+          "P01"
+        ],
+        "session_id": "da29c3a4-cca7-4ad2-9e39-63308c347eba",
+        "project_id": "relay-memory",
+        "agent_role": "intake",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:49.635Z"
+      },
+      {
+        "supersedes": null,
+        "id": "S01",
+        "kind": "standard",
+        "title": "Governing rules",
+        "body": "[MX-C2] Version 2 uses order_ref. [MX-R1] Retry only 5xx responses with the same event ID.",
+        "confidence": "stated",
+        "evidence_links": [
+          "MX-C2",
+          "MX-R1"
+        ],
+        "session_id": "da29c3a4-cca7-4ad2-9e39-63308c347eba",
+        "project_id": "relay-memory",
+        "agent_role": "intake",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:49.638Z"
+      },
+      {
+        "supersedes": "F01",
+        "id": "F03",
+        "kind": "fact",
+        "title": "The v2 sample confirms a field mismatch",
+        "body": "HTTP 422 on repeated delivery. The parser requires order_id but version 2 sends order_ref.",
+        "confidence": "verified",
+        "evidence_links": [
+          "F01",
+          "MX-C2",
+          "ticket.sample",
+          "L01"
+        ],
+        "session_id": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "project_id": "relay-memory",
+        "agent_role": "builder",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.091Z"
+      },
+      {
+        "supersedes": null,
+        "id": "X01",
+        "kind": "dead_end",
+        "title": "Identical retries ruled out",
+        "body": "F02 suggested a timeout.",
+        "choice": "Stop automatic retries for this rejection",
+        "alternatives": [
+          "Increase delivery retries"
+        ],
+        "reason": "The parser rejects the same field on every attempt. A 422 is outside the retry rule.",
+        "evidence_links": [
+          "F01",
+          "MX-R1",
+          "L01"
+        ],
+        "confidence": "verified",
+        "session_id": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "project_id": "relay-memory",
+        "agent_role": "builder",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.092Z"
+      },
+      {
+        "supersedes": null,
+        "id": "D01",
+        "kind": "decision",
+        "title": "Why change the mapping?",
+        "body": "Fix the mismatch at the webhook boundary.",
+        "choice": "Map order_ref to order_id for Market X v2",
+        "alternatives": [
+          "Increase delivery retries",
+          "Accept a missing order reference"
+        ],
+        "reason": "The gateway sent the order number as order_ref. The receiver looked for order_id and rejected it with HTTP 422. Sending the same message again cannot supply that missing field.",
+        "rule": "MX-C2",
+        "input": {
+          "http_status": 422,
+          "missing": "order_id",
+          "sample": {
+            "version": 2,
+            "market": "X",
+            "order_ref": "MX-41",
+            "event_id": "pay-a",
+            "type": "payment.capture",
+            "status": "settled",
+            "amount_minor": 2800
+          }
+        },
+        "evidence_links": [
+          "F01",
+          "F03",
+          "MX-C2",
+          "MX-R1",
+          "X01",
+          "L01"
+        ],
+        "confidence": "inferred",
+        "session_id": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "project_id": "relay-memory",
+        "agent_role": "builder",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.093Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E01",
+        "kind": "decision",
+        "title": "New format",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-41",
+          "event_id": "pay-a",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        },
+        "rule": "MX-C2",
+        "body": "pay-a · MX-41",
+        "choice": "Apply",
+        "alternatives": [
+          "Hold for manual review"
+        ],
+        "reason": "The v2 reference identifies an unpaid order and the amount matches. No accepted event uses this ID.",
+        "evidence_links": [
+          "D01",
+          "MX-C2",
+          "packet-v1/E01"
+        ],
+        "session_id": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "project_id": "relay-memory",
+        "agent_role": "builder",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.102Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E02",
+        "kind": "decision",
+        "title": "Repeated delivery",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-41",
+          "event_id": "pay-a",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        },
+        "rule": "MX-R3",
+        "body": "pay-a · MX-41",
+        "choice": "Skip duplicate",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "This duplicate delivery has the same event ID and fields as an accepted capture.",
+        "evidence_links": [
+          "D01",
+          "MX-R3",
+          "packet-v1/E02"
+        ],
+        "session_id": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "project_id": "relay-memory",
+        "agent_role": "builder",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.106Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E03",
+        "kind": "decision",
+        "title": "Conflicting references",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-42",
+          "event_id": "pay-b",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800,
+          "order_id": "MX-43"
+        },
+        "rule": "MX-R2",
+        "body": "pay-b · MX-42",
+        "choice": "Quarantine",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "The two references disagreed. Choosing either could pay the wrong order.",
+        "evidence_links": [
+          "D01",
+          "MX-R2",
+          "packet-v1/E03"
+        ],
+        "session_id": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "project_id": "relay-memory",
+        "agent_role": "builder",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.108Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E04",
+        "kind": "decision",
+        "title": "Changed delivery",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-41",
+          "event_id": "pay-a",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 3000
+        },
+        "rule": "MX-R3",
+        "body": "pay-a · MX-41",
+        "choice": "Quarantine",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "An accepted event ID returned with different fields. Preserve the original settlement.",
+        "evidence_links": [
+          "D01",
+          "MX-R3",
+          "packet-v1/E04"
+        ],
+        "session_id": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "project_id": "relay-memory",
+        "agent_role": "builder",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.109Z"
+      },
+      {
+        "supersedes": null,
+        "id": "C01",
+        "kind": "contradiction_flag",
+        "title": "Timeout claim conflicts with captured response",
+        "body": "F02 is a hypothesis. F03 confirms a 422 schema rejection. Use the observed rejection for this incident.",
+        "confidence": "verified",
+        "evidence_links": [
+          "F02",
+          "F03"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.862Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E05",
+        "kind": "decision",
+        "title": "Pending capture",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-42",
+          "event_id": "pay-c",
+          "type": "payment.capture",
+          "status": "pending",
+          "amount_minor": 2800
+        },
+        "rule": "MX-R4",
+        "body": "pay-c · MX-42",
+        "choice": "Review",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "A pending or unconfirmed capture is not evidence of settlement.",
+        "evidence_links": [
+          "D01",
+          "MX-R4",
+          "packet-v1/E05"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.865Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E06",
+        "kind": "decision",
+        "title": "Legacy delivery",
+        "confidence": "inferred",
+        "input": {
+          "version": 1,
+          "market": "X",
+          "event_id": "pay-d",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800,
+          "order_id": "MX-42"
+        },
+        "rule": "MX-C2",
+        "body": "pay-d · MX-42",
+        "choice": "Apply",
+        "alternatives": [
+          "Hold for manual review"
+        ],
+        "reason": "Version 1 keeps its original order_id. The amount matches and the order is unpaid.",
+        "evidence_links": [
+          "D01",
+          "MX-C2",
+          "packet-v1/E06"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.866Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E07",
+        "kind": "decision",
+        "title": "Amount mismatch",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-43",
+          "event_id": "pay-e",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 28
+        },
+        "rule": "MX-R2",
+        "body": "pay-e · MX-43",
+        "choice": "Quarantine",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "The amount in minor units does not match the order. Do not convert it again.",
+        "evidence_links": [
+          "D01",
+          "MX-R2",
+          "packet-v1/E07"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.870Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E08",
+        "kind": "decision",
+        "title": "Already settled",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-41",
+          "event_id": "pay-f",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        },
+        "rule": "MX-R3",
+        "body": "pay-f · MX-41",
+        "choice": "Review",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "The order is already settled under another event ID.",
+        "evidence_links": [
+          "D01",
+          "MX-R3",
+          "packet-v1/E08"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.874Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E09",
+        "kind": "decision",
+        "title": "Missing reference",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "event_id": "pay-g",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        },
+        "rule": "MX-C2",
+        "body": "pay-g · Unresolved",
+        "choice": "Quarantine",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "A required event ID or version-specific order reference is missing.",
+        "evidence_links": [
+          "D01",
+          "MX-C2",
+          "packet-v1/E09"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.880Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E10",
+        "kind": "decision",
+        "title": "Unknown order",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-99",
+          "event_id": "pay-h",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        },
+        "rule": "MX-R4",
+        "body": "pay-h · MX-99",
+        "choice": "Review",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "The order is unknown. A payment alone cannot create an order.",
+        "evidence_links": [
+          "D01",
+          "MX-R4",
+          "packet-v1/E10"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.885Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E11",
+        "kind": "decision",
+        "title": "Unsupported version",
+        "confidence": "inferred",
+        "input": {
+          "version": 3,
+          "market": "X",
+          "order_ref": "MX-43",
+          "event_id": "pay-i",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        },
+        "rule": "MX-R4",
+        "body": "pay-i · Unresolved",
+        "choice": "Quarantine",
+        "alternatives": [
+          "Apply"
+        ],
+        "reason": "The market, version or event type falls outside the adapter contract.",
+        "evidence_links": [
+          "D01",
+          "MX-R4",
+          "packet-v1/E11"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.892Z"
+      },
+      {
+        "supersedes": null,
+        "id": "E12",
+        "kind": "decision",
+        "title": "Corrected amount",
+        "confidence": "inferred",
+        "input": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-43",
+          "event_id": "pay-e",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        },
+        "rule": "MX-C2",
+        "body": "pay-e · MX-43",
+        "choice": "Apply",
+        "alternatives": [
+          "Hold for manual review"
+        ],
+        "reason": "The v2 reference identifies an unpaid order and the amount matches. No accepted event uses this ID.",
+        "evidence_links": [
+          "D01",
+          "MX-C2",
+          "packet-v1/E12"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.896Z"
+      },
+      {
+        "supersedes": null,
+        "id": "V01",
+        "kind": "verified_fix",
+        "title": "Synthetic replay signed off",
+        "body": "Map order_ref to order_id for Market X v2. All 12 simulated deliveries matched the fixture. 3 distinct orders were marked paid in memory. No release authorized.",
+        "confidence": "verified",
+        "evidence_links": [
+          "D01",
+          "Q01",
+          "E01",
+          "E02",
+          "E03",
+          "E04",
+          "E05",
+          "E06",
+          "E07",
+          "E08",
+          "E09",
+          "E10",
+          "E11",
+          "E12"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.901Z"
+      },
+      {
+        "supersedes": null,
+        "id": "S02",
+        "kind": "standard",
+        "title": "Check the payload before retrying",
+        "body": "For a 422, compare the sender and receiver fields before considering a replay. Keep the event ID stable.",
+        "confidence": "verified",
+        "evidence_links": [
+          "V01",
+          "MX-R1",
+          "MX-R3"
+        ],
+        "session_id": "90266ea6-8865-4584-b252-d562e799e3df",
+        "project_id": "relay-memory",
+        "agent_role": "reviewer",
+        "handoff_id": "walkthrough",
+        "created_at": "2026-12-26T18:27:50.907Z"
+      }
+    ],
+    "turns": [
+      {
+        "role": "intake",
+        "session": "da29c3a4-cca7-4ad2-9e39-63308c347eba",
+        "at": "2026-12-26T18:27:49.595Z",
+        "input": "Validate impact, evidence and rollback before sharing. Separate observed facts from hypotheses.\n{\"title\":\"Market X orders stop at the payment webhook\",\"market\":\"X\",\"impact\":\"Paid orders stay pending in the synthetic order queue.\",\"owner\":\"Integration desk\",\"expected\":\"A settled capture should update the matching order once.\",\"observed\":\"HTTP 422 on repeated delivery. The parser requires order_id but version 2 sends order_ref.\",\"evidence\":\"Replay sample E01 and adapter validation log L01\",\"rollback\":\"Disable the Market X adapter and quarantine rejected deliveries.\",\"open_question\":\"Can we replay deliveries without recording a second settlement?\",\"earlier_claim\":\"The gateway is timing out. Retry all failures.\",\"contact\":\"[redacted/email-match]\",\"sample\":{\"version\":2,\"market\":\"X\",\"order_ref\":\"MX-41\",\"event_id\":\"pay-a\",\"type\":\"payment.capture\",\"status\":\"settled\",\"amount_minor\":2800},\"http_status\":422,\"missing_field\":\"order_id\"}",
+        "output": "Lens passed. P01 records impact and rollback. F01 is observed. F02 is a hypothesis. Q01 remains open. S01 links both sources.",
+        "calls": [
+          {
+            "tool": "memory_search",
+            "detail": "RELAYHEAD[walkthrough] checkpoint",
+            "ms": 2.68,
+            "ok": true,
+            "hits": []
+          },
+          {
+            "tool": "memory_get_all",
+            "detail": "head page 1",
+            "ms": 0.067,
+            "ok": true
+          },
+          {
+            "tool": "conversation_create",
+            "detail": "intake",
+            "ms": 0.203,
+            "ok": true
+          },
+          {
+            "tool": "knowledgebase_upload_document",
+            "detail": "contract.md",
+            "ms": 0.703,
+            "ok": true
+          },
+          {
+            "tool": "knowledgebase_document_status",
+            "detail": "contract.md",
+            "ms": 0.15,
+            "ok": true
+          },
+          {
+            "tool": "knowledgebase_upload_document",
+            "detail": "runbook.md",
+            "ms": 0.391,
+            "ok": true
+          },
+          {
+            "tool": "knowledgebase_document_status",
+            "detail": "runbook.md",
+            "ms": 0.066,
+            "ok": true
+          },
+          {
+            "tool": "artifact_put",
+            "detail": "walkthrough-packet-v1.json",
+            "ms": 0.343,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "P01 · handoff_packet",
+            "ms": 0.289,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "F01 · fact",
+            "ms": 1.839,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "F02 · fact",
+            "ms": 2.895,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "Q01 · open_question",
+            "ms": 2.328,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "S01 · standard",
+            "ms": 0.591,
+            "ok": true
+          },
+          {
+            "tool": "conversation_add_message",
+            "detail": "intake",
+            "ms": 1.166,
+            "ok": true
+          }
+        ],
+        "duration_ms": 46.268,
+        "input_tokens": 263,
+        "output_tokens": 27,
+        "conversation": "thread-da29c3a4-cca7-4ad2-9e39-63308c347eba"
+      },
+      {
+        "role": "builder",
+        "session": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "at": "2026-12-26T18:27:50.055Z",
+        "input": "Choose the smallest safe correction. Cite the governing contract and retry rule. Preserve the rejected alternative.\nRM[walkthrough/Q01] · open_question · Replay safety · Can we replay deliveries without recording a second settlement? · P01\nRM[walkthrough/F02] · fact · Earlier hypothesis · The gateway is timing out. Retry all failures. · ticket.earlier_claim\nRM[walkthrough/S01] · standard · Governing rules · [MX-C2] Version 2 uses order_ref. [MX-R1] Retry only 5xx responses with the same event ID. · MX-C2 MX-R1\nRM[walkthrough/F01] · fact · Market X observation · HTTP 422 on repeated delivery. The parser requires order_id but version 2 sends order_ref. · ticket.sample L01\nRM[walkthrough/P01] · handoff_packet · Market X orders stop at the payment webhook · Paid orders stay pending in the synthetic order queue. A settled capture should update the matching order once. Rollback: Disable the Market X adapter and quarantine rejected deliveries. · ticket packet-v1\n[MX-R5] Roll back by disabling the adapter for Market X. Keep rejected events in quarantine until an analyst checks the replay. This exercise writes only to a simulated order book. Any release, refund, manual settlement or production replay requires a separate operational approval.\n",
+        "output": "D01: Map order_ref to order_id for Market X v2. X01: repeating a 422 cannot add a field. Processed 4/12 deliveries. Review pending.",
+        "calls": [
+          {
+            "tool": "context_search",
+            "detail": "walkthrough Market X webhook observation governing rules incident evidence earlier hypothesis replay safety",
+            "ms": 5.523,
+            "ok": true,
+            "hits": [
+              "knowledge_base",
+              "Q01",
+              "F02",
+              "S01",
+              "F01",
+              "P01",
+              "memory",
+              "knowledge_base",
+              "[MX-R5]",
+              "conversation"
+            ]
+          },
+          {
+            "tool": "memory_search",
+            "detail": "RELAYHEAD[walkthrough] checkpoint",
+            "ms": 0.594,
+            "ok": true,
+            "hits": [
+              "memory",
+              "Q01",
+              "F02",
+              "S01",
+              "F01"
+            ]
+          },
+          {
+            "tool": "memory_get_all",
+            "detail": "head page 1",
+            "ms": 0.231,
+            "ok": true
+          },
+          {
+            "tool": "artifact_get",
+            "detail": "ledger v1",
+            "ms": 0.254,
+            "ok": true
+          },
+          {
+            "tool": "conversation_create",
+            "detail": "builder",
+            "ms": 2.209,
+            "ok": true
+          },
+          {
+            "tool": "knowledgebase_search",
+            "detail": "MX-C2 order_ref version 2 MX-R1 retry only 5xx",
+            "ms": 0.225,
+            "ok": true,
+            "hits": [
+              "[MX-R1]",
+              "[MX-C2]",
+              "[MX-R5]",
+              "[MX-C3]",
+              "[MX-R4]",
+              "[MX-C4]"
+            ]
+          },
+          {
+            "tool": "artifact_get",
+            "detail": "packet v1",
+            "ms": 0.381,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "F03 · fact",
+            "ms": 0.752,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "X01 · dead_end",
+            "ms": 0.725,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "D01 · decision",
+            "ms": 1.133,
+            "ok": true
+          },
+          {
+            "tool": "artifact_put",
+            "detail": "walkthrough-plan-v1.json",
+            "ms": 0.374,
+            "ok": true
+          },
+          {
+            "tool": "memory_promote",
+            "detail": "F03",
+            "ms": 0.808,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E01 · decision",
+            "ms": 3.44,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E02 · decision",
+            "ms": 1.049,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E03 · decision",
+            "ms": 0.671,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E04 · decision",
+            "ms": 2.11,
+            "ok": true
+          },
+          {
+            "tool": "conversation_add_message",
+            "detail": "builder",
+            "ms": 0.336,
+            "ok": true
+          }
+        ],
+        "duration_ms": 58.406,
+        "input_tokens": 255,
+        "output_tokens": 30,
+        "conversation": "thread-aa8a0b8a-adee-434b-8b09-7288fd29a573"
+      },
+      {
+        "role": "reviewer",
+        "session": "90266ea6-8865-4584-b252-d562e799e3df",
+        "at": "2026-12-26T18:27:50.795Z",
+        "input": "Reconstruct the last committed state. Replay the prefix, check the remaining deliveries and sign only on agreement.\nResume walkthrough from 4 committed deliveries. D01 · Why change the mapping?\nMap order_ref to order_id for Market X v2\nThe gateway sent the order number as order_ref. The receiver looked for order_id and rejected it with HTTP 422. Sending the same message again cannot supply that missing field.\nAlternative considered: Increase delivery retries / Accept a missing order reference\nEvidence: F01 · F03 · MX-C2 · MX-R1 · X01 · L01",
+        "output": "D01 · Why change the mapping?\nMap order_ref to order_id for Market X v2\nThe gateway sent the order number as order_ref. The receiver looked for order_id and rejected it with HTTP 422. Sending the same message again cannot supply that missing field.\nAlternative considered: Increase delivery retries / Accept a missing order reference\nEvidence: F01 · F03 · MX-C2 · MX-R1 · X01 · L01\nSynthetic review: approved. Resumed after 4 deliveries. V01 resolves Q01.",
+        "calls": [
+          {
+            "tool": "context_search",
+            "detail": "RM[walkthrough/D01] decision why fix alternative checkpoint",
+            "ms": 9.362,
+            "ok": true,
+            "hits": [
+              "D01",
+              "E03",
+              "memory",
+              "memory",
+              "E04",
+              "E02",
+              "E01",
+              "Q01",
+              "F02",
+              "X01"
+            ]
+          },
+          {
+            "tool": "memory_search",
+            "detail": "RELAYHEAD[walkthrough] checkpoint",
+            "ms": 1.671,
+            "ok": true,
+            "hits": [
+              "memory",
+              "memory",
+              "Q01",
+              "F02",
+              "S01"
+            ]
+          },
+          {
+            "tool": "memory_get_all",
+            "detail": "head page 1",
+            "ms": 1.274,
+            "ok": true
+          },
+          {
+            "tool": "artifact_get",
+            "detail": "ledger v2",
+            "ms": 0.451,
+            "ok": true
+          },
+          {
+            "tool": "artifact_get",
+            "detail": "packet v1",
+            "ms": 5.231,
+            "ok": true
+          },
+          {
+            "tool": "artifact_get",
+            "detail": "plan v1",
+            "ms": 3.047,
+            "ok": true
+          },
+          {
+            "tool": "knowledgebase_search",
+            "detail": "RM[walkthrough/F03] verified observation",
+            "ms": 1.205,
+            "ok": true,
+            "hits": [
+              "F03"
+            ]
+          },
+          {
+            "tool": "conversation_create",
+            "detail": "reviewer",
+            "ms": 0.861,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "C01 · contradiction_flag",
+            "ms": 1.963,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E05 · decision",
+            "ms": 0.41,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E06 · decision",
+            "ms": 3.042,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E07 · decision",
+            "ms": 2.323,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E08 · decision",
+            "ms": 5.266,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E09 · decision",
+            "ms": 2.725,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E10 · decision",
+            "ms": 1.19,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E11 · decision",
+            "ms": 2.139,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "E12 · decision",
+            "ms": 1.43,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "V01 · verified_fix",
+            "ms": 3.686,
+            "ok": true
+          },
+          {
+            "tool": "memory_add",
+            "detail": "S02 · standard",
+            "ms": 7.708,
+            "ok": true
+          },
+          {
+            "tool": "memory_promote",
+            "detail": "V01",
+            "ms": 5.779,
+            "ok": true
+          },
+          {
+            "tool": "artifact_put",
+            "detail": "walkthrough-plan-v2.json",
+            "ms": 10.399,
+            "ok": true
+          },
+          {
+            "tool": "conversation_add_message",
+            "detail": "reviewer",
+            "ms": 2.468,
+            "ok": true
+          }
+        ],
+        "duration_ms": 151.087,
+        "input_tokens": 103,
+        "output_tokens": 90,
+        "conversation": "thread-90266ea6-8865-4584-b252-d562e799e3df"
+      }
+    ],
+    "ids": {
+      "P01": "mem-1",
+      "F01": "mem-2",
+      "F02": "mem-3",
+      "Q01": "mem-4",
+      "S01": "mem-5",
+      "F03": "mem-7",
+      "X01": "mem-8",
+      "D01": "mem-9",
+      "E01": "mem-10",
+      "E02": "mem-11",
+      "E03": "mem-12",
+      "E04": "mem-13",
+      "C01": "mem-15",
+      "E05": "mem-16",
+      "E06": "mem-17",
+      "E07": "mem-18",
+      "E08": "mem-19",
+      "E09": "mem-20",
+      "E10": "mem-21",
+      "E11": "mem-22",
+      "E12": "mem-23",
+      "V01": "mem-24",
+      "S02": "mem-25"
+    },
+    "promotions": [
+      {
+        "id": "F03",
+        "approver": "builder",
+        "session": "aa8a0b8a-adee-434b-8b09-7288fd29a573",
+        "reason": "Builder checked the contract, status and captured payload.",
+        "at": "2026-12-26T18:27:50.102Z"
+      },
+      {
+        "id": "V01",
+        "approver": "reviewer",
+        "session": "90266ea6-8865-4584-b252-d562e799e3df",
+        "reason": "Reviewer matched all decisions and replayed the saved prefix.",
+        "at": "2026-12-26T18:27:50.925Z"
+      }
+    ],
+    "cursor": 12,
+    "notes": [],
+    "redactions": {
+      "email-match": 1
+    },
+    "comparison": {
+      "corroborated": null,
+      "method": "Unicode lexical tokens",
+      "baseline": 795,
+      "slice": 255,
+      "baseline_answer": {
+        "choice": "Map order_ref to order_id for Market X v2",
+        "citations": [
+          "MX-C2",
+          "MX-R1"
+        ]
+      },
+      "slice_answer": {
+        "choice": "Map order_ref to order_id for Market X v2",
+        "citations": [
+          "MX-C2",
+          "MX-R1"
+        ]
+      },
+      "expected": "Map order_ref to order_id for Market X v2",
+      "equal_and_correct": true,
+      "selected": [
+        {
+          "ref": "Q01",
+          "score": 0.231455
+        },
+        {
+          "ref": "F02",
+          "score": 0.216506
+        },
+        {
+          "ref": "S01",
+          "score": 0.188982
+        },
+        {
+          "ref": "F01",
+          "score": 0.184637
+        },
+        {
+          "ref": "P01",
+          "score": 0.148522
+        },
+        {
+          "ref": "[MX-R5]",
+          "score": 0.09245
+        }
+      ]
+    },
+    "plan": "46bc07192887befb42ccf37c2b1336261af2941ce7920d045b97ccec696c6971",
+    "resume": {
+      "at": "2026-12-26T18:27:50.859Z",
+      "verified_source": "shared F03 and ledger",
+      "from": "paused",
+      "next": "E05",
+      "completed": 4,
+      "wall_ms": 65.075,
+      "calls": 7,
+      "tools": [
+        "context_search",
+        "memory_search",
+        "memory_get_all",
+        "artifact_get",
+        "artifact_get",
+        "artifact_get",
+        "knowledgebase_search"
+      ],
+      "session": "90266ea6-8865-4584-b252-d562e799e3df"
+    },
+    "checks": {
+      "passed": true,
+      "decisions": 13,
+      "mismatches": [],
+      "orders_paid": [
+        "MX-41",
+        "MX-42",
+        "MX-43"
+      ],
+      "verified_prefix": 4
+    }
+  },
+  "packet": {
+    "ticket": {
+      "title": "Market X orders stop at the payment webhook",
+      "market": "X",
+      "impact": "Paid orders stay pending in the synthetic order queue.",
+      "owner": "Integration desk",
+      "expected": "A settled capture should update the matching order once.",
+      "observed": "HTTP 422 on repeated delivery. The parser requires order_id but version 2 sends order_ref.",
+      "evidence": "Replay sample E01 and adapter validation log L01",
+      "rollback": "Disable the Market X adapter and quarantine rejected deliveries.",
+      "open_question": "Can we replay deliveries without recording a second settlement?",
+      "earlier_claim": "The gateway is timing out. Retry all failures.",
+      "contact": "[redacted/email-match]",
+      "sample": {
+        "version": 2,
+        "market": "X",
+        "order_ref": "MX-41",
+        "event_id": "pay-a",
+        "type": "payment.capture",
+        "status": "settled",
+        "amount_minor": 2800
+      },
+      "http_status": 422,
+      "missing_field": "order_id"
+    },
+    "log": {
+      "id": "L01",
+      "synthetic": true,
+      "parser": "legacy-order-reader",
+      "event_id": "pay-a",
+      "attempts": [
+        {
+          "attempt": 1,
+          "http": 422,
+          "missing": "order_id"
+        },
+        {
+          "attempt": 2,
+          "http": 422,
+          "missing": "order_id"
+        }
+      ]
+    },
+    "contract": "# Market X · payment webhook (synthetic) · revision 2\n\n[MX-C2] Version 2 uses order_ref. Version 1 uses order_id. Map the v2 order_ref to the internal order_id only for Market X. Both fields may appear during migration, but must agree. Never guess a reference from the amount. A version without its own required field is invalid.\n\n[MX-C3] The required fields are event_id, market, version, type, status, amount_minor and the version-specific order reference. A payment.capture with status settled can mark one existing order paid. amount_minor is a positive safe integer. Pass it through without another currency conversion. This fixture is denominated in one currency.\n\n[MX-C4] No real webhook, transaction, account, authentication material, personal data or customer record is used. The test boundary begins after delivery. Signature and transport verification are outside this synthetic contract.\n",
+    "runbook": "# Market X · recovery guide (synthetic) · revision 3\n\n[MX-R1] Retry only 5xx responses with the same event ID. A 422 is a permanent schema rejection. Repeating the identical payload leaves the required field missing. Never treat a delivery retry as a second payment.\n\n[MX-R2] Reject malformed or missing references and invalid amounts before changing an order. Payment amounts must exactly match the order in integer minor units. Keep the original event for review. Reject ambiguous references, including two different values in one message.\n\n[MX-R3] A repeated accepted event ID with the same fields is a no-op. A changed payload with that ID is a conflict. A settled order cannot be settled twice, even under a new event ID. Review any mismatches. A rejected message must not consume the event ID.\n\n[MX-R4] Keep unknown orders, markets, versions and payment types out of automatic settlement. Route non-settled statuses for review. Do not change order state while the payment is pending.\n\n[MX-R5] Roll back by disabling the adapter for Market X. Keep rejected events in quarantine until an analyst checks the replay. This exercise writes only to a simulated order book. Any release, refund, manual settlement or production replay requires a separate operational approval.\n",
+    "orders": {
+      "MX-41": 2800,
+      "MX-42": 2800,
+      "MX-43": 2800
+    },
+    "events": [
+      {
+        "id": "E01",
+        "title": "New format",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-41",
+          "event_id": "pay-a",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        }
+      },
+      {
+        "id": "E02",
+        "title": "Repeated delivery",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-41",
+          "event_id": "pay-a",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        }
+      },
+      {
+        "id": "E03",
+        "title": "Conflicting references",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-42",
+          "event_id": "pay-b",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800,
+          "order_id": "MX-43"
+        }
+      },
+      {
+        "id": "E04",
+        "title": "Changed delivery",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-41",
+          "event_id": "pay-a",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 3000
+        }
+      },
+      {
+        "id": "E05",
+        "title": "Pending capture",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-42",
+          "event_id": "pay-c",
+          "type": "payment.capture",
+          "status": "pending",
+          "amount_minor": 2800
+        }
+      },
+      {
+        "id": "E06",
+        "title": "Legacy delivery",
+        "event": {
+          "version": 1,
+          "market": "X",
+          "event_id": "pay-d",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800,
+          "order_id": "MX-42"
+        }
+      },
+      {
+        "id": "E07",
+        "title": "Amount mismatch",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-43",
+          "event_id": "pay-e",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 28
+        }
+      },
+      {
+        "id": "E08",
+        "title": "Already settled",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-41",
+          "event_id": "pay-f",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        }
+      },
+      {
+        "id": "E09",
+        "title": "Missing reference",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "event_id": "pay-g",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        }
+      },
+      {
+        "id": "E10",
+        "title": "Unknown order",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-99",
+          "event_id": "pay-h",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        }
+      },
+      {
+        "id": "E11",
+        "title": "Unsupported version",
+        "event": {
+          "version": 3,
+          "market": "X",
+          "order_ref": "MX-43",
+          "event_id": "pay-i",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        }
+      },
+      {
+        "id": "E12",
+        "title": "Corrected amount",
+        "event": {
+          "version": 2,
+          "market": "X",
+          "order_ref": "MX-43",
+          "event_id": "pay-e",
+          "type": "payment.capture",
+          "status": "settled",
+          "amount_minor": 2800
+        }
+      }
+    ],
+    "expected": {
+      "D01": "Map order_ref to order_id for Market X v2",
+      "E01": "Apply",
+      "E02": "Skip duplicate",
+      "E03": "Quarantine",
+      "E04": "Quarantine",
+      "E05": "Review",
+      "E06": "Apply",
+      "E07": "Quarantine",
+      "E08": "Review",
+      "E09": "Quarantine",
+      "E10": "Review",
+      "E11": "Quarantine",
+      "E12": "Apply"
+    }
+  },
+  "plan": {
+    "version": 2,
+    "decision": "D01",
+    "choice": "Map order_ref to order_id for Market X v2",
+    "scope": "Market X only",
+    "rollback": "Disable the Market X adapter and quarantine rejected deliveries.",
+    "steps": [
+      "Map v2 at the boundary. Keep v1 unchanged.",
+      "Check amounts and reject conflicting references.",
+      "Replay in order, remembering accepted event IDs.",
+      "Require independent review before sharing the fix."
+    ],
+    "review": "approved",
+    "checks": {
+      "passed": true,
+      "decisions": 13,
+      "mismatches": [],
+      "orders_paid": [
+        "MX-41",
+        "MX-42",
+        "MX-43"
+      ],
+      "verified_prefix": 4
+    },
+    "prior": "8012ebefa17ae62237180b5042b635a4fe063b1cbcd17de89279133b26d22188"
+  },
+  "stats": {
+    "backend": "fixture",
+    "model": "deterministic lexical policy",
+    "run": "walkthrough",
+    "revision": 3,
+    "comparison": {
+      "corroborated": null,
+      "method": "Unicode lexical tokens",
+      "baseline": 795,
+      "slice": 255,
+      "baseline_answer": {
+        "choice": "Map order_ref to order_id for Market X v2",
+        "citations": [
+          "MX-C2",
+          "MX-R1"
+        ]
+      },
+      "slice_answer": {
+        "choice": "Map order_ref to order_id for Market X v2",
+        "citations": [
+          "MX-C2",
+          "MX-R1"
+        ]
+      },
+      "expected": "Map order_ref to order_id for Market X v2",
+      "equal_and_correct": true,
+      "selected": [
+        {
+          "ref": "Q01",
+          "score": 0.231455
+        },
+        {
+          "ref": "F02",
+          "score": 0.216506
+        },
+        {
+          "ref": "S01",
+          "score": 0.188982
+        },
+        {
+          "ref": "F01",
+          "score": 0.184637
+        },
+        {
+          "ref": "P01",
+          "score": 0.148522
+        },
+        {
+          "ref": "[MX-R5]",
+          "score": 0.09245
+        }
+      ]
+    },
+    "recall": {
+      "k": 3,
+      "hits": 4,
+      "total": 5,
+      "answers": [
+        {
+          "query": "Why map order_ref to order_id instead of increasing retries on HTTP 422?",
+          "target": "D01",
+          "top": [
+            "conversation",
+            "D01",
+            "F01"
+          ],
+          "hit": true
+        },
+        {
+          "query": "Which decision skips the duplicate delivery of pay-a?",
+          "target": "E02",
+          "top": [
+            "E02",
+            "E04",
+            "E06"
+          ],
+          "hit": true
+        },
+        {
+          "query": "What happened when the two references disagreed?",
+          "target": "E03",
+          "top": [
+            "E03",
+            "[MX-R2]",
+            "F02"
+          ],
+          "hit": true
+        },
+        {
+          "query": "How was a pending capture handled?",
+          "target": "E05",
+          "top": [
+            "E05",
+            "P01",
+            "conversation"
+          ],
+          "hit": true
+        },
+        {
+          "query": "Did we keep version 1 orders working?",
+          "target": "E06",
+          "top": [
+            "[MX-R4]",
+            "Q01",
+            "S01"
+          ],
+          "hit": false
+        }
+      ]
+    },
+    "resume": {
+      "at": "2026-12-26T18:27:50.859Z",
+      "verified_source": "shared F03 and ledger",
+      "from": "paused",
+      "next": "E05",
+      "completed": 4,
+      "wall_ms": 65.075,
+      "calls": 7,
+      "tools": [
+        "context_search",
+        "memory_search",
+        "memory_get_all",
+        "artifact_get",
+        "artifact_get",
+        "artifact_get",
+        "knowledgebase_search"
+      ],
+      "session": "90266ea6-8865-4584-b252-d562e799e3df"
+    },
+    "review": {
+      "passed": true,
+      "decisions": 13,
+      "mismatches": [],
+      "orders_paid": [
+        "MX-41",
+        "MX-42",
+        "MX-43"
+      ],
+      "verified_prefix": 4
+    }
+  },
+  "audit": "# Relay Memory · decision audit\n\n**OFFLINE MOCK · Synthetic fixture · Rehearsal only. Does not satisfy the Meko requirement.**\n\nRun `walkthrough` · revision 3 · approved · 13 decisions. No real orders changed.\n\n## Why this fix?\n\n**Map order_ref to order_id for Market X v2**\n\nThe gateway sent the order number as order_ref. The receiver looked for order_id and rejected it with HTTP 422. Sending the same message again cannot supply that missing field.\n\nThe rejected option was to increase retries. The parser rejects the same field on every attempt. A 422 is outside the retry rule.\n\nOriginal adapter attempts for pay-a — 1 returned 422 (missing order_id), 2 returned 422 (missing order_id).\n\nEvidence runs from the ticket through F01, F03, MX-C2, MX-R1, X01, L01.\n\n## Incident and recovery\n\nMarket X orders stop at the payment webhook. Paid orders stay pending in the synthetic order queue.\n\nRollback — Disable the Market X adapter and quarantine rejected deliveries.\n\nA cold Reviewer replayed 4 saved deliveries. Next step was E05. Reconstruction took 65.075 ms and 7 backend operations.\n\nF02 is a hypothesis. F03 confirms a 422 schema rejection. Use the observed rejection for this incident.\n\nMatched reference policy — yes. Simulated orders marked paid — MX-41, MX-42, MX-43.\n\n## Decision register\n\n| ID | Role | Input | Outcome | Why | Alternative | Evidence |\n| --- | --- | --- | --- | --- | --- | --- |\n| D01 | builder | Why change the mapping? | Map order_ref to order_id for Market X v2 | The gateway sent the order number as order_ref. The receiver looked for order_id and rejected it with HTTP 422. Sending the same message again cannot supply that missing field. | Increase delivery retries or Accept a missing order reference | F01, F03, MX-C2, MX-R1, X01, L01 |\n| E01 | builder | New format | Apply | The v2 reference identifies an unpaid order and the amount matches. No accepted event uses this ID. | Hold for manual review | D01, MX-C2, packet-v1/E01 |\n| E02 | builder | Repeated delivery | Skip duplicate | This duplicate delivery has the same event ID and fields as an accepted capture. | Apply | D01, MX-R3, packet-v1/E02 |\n| E03 | builder | Conflicting references | Quarantine | The two references disagreed. Choosing either could pay the wrong order. | Apply | D01, MX-R2, packet-v1/E03 |\n| E04 | builder | Changed delivery | Quarantine | An accepted event ID returned with different fields. Preserve the original settlement. | Apply | D01, MX-R3, packet-v1/E04 |\n| E05 | reviewer | Pending capture | Review | A pending or unconfirmed capture is not evidence of settlement. | Apply | D01, MX-R4, packet-v1/E05 |\n| E06 | reviewer | Legacy delivery | Apply | Version 1 keeps its original order_id. The amount matches and the order is unpaid. | Hold for manual review | D01, MX-C2, packet-v1/E06 |\n| E07 | reviewer | Amount mismatch | Quarantine | The amount in minor units does not match the order. Do not convert it again. | Apply | D01, MX-R2, packet-v1/E07 |\n| E08 | reviewer | Already settled | Review | The order is already settled under another event ID. | Apply | D01, MX-R3, packet-v1/E08 |\n| E09 | reviewer | Missing reference | Quarantine | A required event ID or version-specific order reference is missing. | Apply | D01, MX-C2, packet-v1/E09 |\n| E10 | reviewer | Unknown order | Review | The order is unknown. A payment alone cannot create an order. | Apply | D01, MX-R4, packet-v1/E10 |\n| E11 | reviewer | Unsupported version | Quarantine | The market, version or event type falls outside the adapter contract. | Apply | D01, MX-R4, packet-v1/E11 |\n| E12 | reviewer | Corrected amount | Apply | The v2 reference identifies an unpaid order and the amount matches. No accepted event uses this ID. | Hold for manual review | D01, MX-C2, packet-v1/E12 |\n\n## Handoff and shared learning\n\n- **P01 · Market X orders stop at the payment webhook** (stated) — Paid orders stay pending in the synthetic order queue. A settled capture should update the matching order once. Rollback: Disable the Market X adapter and quarantine rejected deliveries. [ticket, packet-v1]\n- **F01 · Market X observation** (stated) — HTTP 422 on repeated delivery. The parser requires order_id but version 2 sends order_ref. [ticket.sample, L01]\n- **F02 · Earlier hypothesis** (inferred) — The gateway is timing out. Retry all failures. [ticket.earlier_claim]\n- **Q01 · Replay safety** (stated) — Can we replay deliveries without recording a second settlement? [P01]\n- **S01 · Governing rules** (stated) — [MX-C2] Version 2 uses order_ref. [MX-R1] Retry only 5xx responses with the same event ID. [MX-C2, MX-R1]\n- **F03 · The v2 sample confirms a field mismatch** (verified) — HTTP 422 on repeated delivery. The parser requires order_id but version 2 sends order_ref. [F01, MX-C2, ticket.sample, L01] Supersedes F01.\n- **X01 · Identical retries ruled out** (verified) — F02 suggested a timeout. [F01, MX-R1, L01]\n- **C01 · Timeout claim conflicts with captured response** (verified) — F02 is a hypothesis. F03 confirms a 422 schema rejection. Use the observed rejection for this incident. [F02, F03]\n- **V01 · Synthetic replay signed off** (verified) — Map order_ref to order_id for Market X v2. All 12 simulated deliveries matched the fixture. 3 distinct orders were marked paid in memory. No release authorized. [D01, Q01, E01, E02, E03, E04, E05, E06, E07, E08, E09, E10, E11, E12]\n- **S02 · Check the payload before retrying** (verified) — For a 422, compare the sender and receiver fields before considering a replay. Keep the event ID stable. [V01, MX-R1, MX-R3]\n\n### Promotions\n\n- 2026-12-26T18:27:50.102Z · builder · F03 — Builder checked the contract, status and captured payload.\n- 2026-12-26T18:27:50.925Z · reviewer · V01 — Reviewer matched all decisions and replayed the saved prefix.\n\n### Source clauses\n\n# Market X · payment webhook (synthetic) · revision 2\n\n[MX-C2] Version 2 uses order_ref. Version 1 uses order_id. Map the v2 order_ref to the internal order_id only for Market X. Both fields may appear during migration, but must agree. Never guess a reference from the amount. A version without its own required field is invalid.\n\n[MX-C3] The required fields are event_id, market, version, type, status, amount_minor and the version-specific order reference. A payment.capture with status settled can mark one existing order paid. amount_minor is a positive safe integer. Pass it through without another currency conversion. This fixture is denominated in one currency.\n\n[MX-C4] No real webhook, transaction, account, authentication material, personal data or customer record is used. The test boundary begins after delivery. Signature and transport verification are outside this synthetic contract.\n\n# Market X · recovery guide (synthetic) · revision 3\n\n[MX-R1] Retry only 5xx responses with the same event ID. A 422 is a permanent schema rejection. Repeating the identical payload leaves the required field missing. Never treat a delivery retry as a second payment.\n\n[MX-R2] Reject malformed or missing references and invalid amounts before changing an order. Payment amounts must exactly match the order in integer minor units. Keep the original event for review. Reject ambiguous references, including two different values in one message.\n\n[MX-R3] A repeated accepted event ID with the same fields is a no-op. A changed payload with that ID is a conflict. A settled order cannot be settled twice, even under a new event ID. Review any mismatches. A rejected message must not consume the event ID.\n\n[MX-R4] Keep unknown orders, markets, versions and payment types out of automatic settlement. Route non-settled statuses for review. Do not change order state while the payment is pending.\n\n[MX-R5] Roll back by disabling the adapter for Market X. Keep rejected events in quarantine until an analyst checks the replay. This exercise writes only to a simulated order book. Any release, refund, manual settlement or production replay requires a separate operational approval.\n\n## Measurements\n\nBuilder prompt, unicode lexical tokens — full 795, retrieved 255. Same expected answer and citations — yes. No model billing tokens measured.\n\nResults in the first three returns — 4/5.\n\n- Why map order_ref to order_id instead of increasing retries on HTTP 422? Expected D01. Returned conversation, D01, F01. Hit.\n- Which decision skips the duplicate delivery of pay-a? Expected E02. Returned E02, E04, E06. Hit.\n- What happened when the two references disagreed? Expected E03. Returned E03, [MX-R2], F02. Hit.\n- How was a pending capture handled? Expected E05. Returned E05, P01, conversation. Hit.\n- Did we keep version 1 orders working? Expected E06. Returned [MX-R4], Q01, S01. Miss.\n\n## Sessions and operations\n\nRedaction matches before sharing — email-match × 1.\n\nTurns count lexical input and output units. The separate operations journal includes checkpoint storage and read-only inspections.\n\n### intake · da29c3a4-cca7-4ad2-9e39-63308c347eba\n\nLens passed. P01 records impact and rollback. F01 is observed. F02 is a hypothesis. Q01 remains open. S01 links both sources.\n\n2026-12-26T18:27:49.595Z · 46.268 ms · 263 in / 27 out\n\n| Operation | Target or query | Returned references | ms |\n| --- | --- | --- | --- |\n| memory_search | RELAYHEAD[walkthrough] checkpoint |  | 2.68 |\n| memory_get_all | head page 1 |  | 0.067 |\n| conversation_create | intake |  | 0.203 |\n| knowledgebase_upload_document | contract.md |  | 0.703 |\n| knowledgebase_document_status | contract.md |  | 0.15 |\n| knowledgebase_upload_document | runbook.md |  | 0.391 |\n| knowledgebase_document_status | runbook.md |  | 0.066 |\n| artifact_put | walkthrough-packet-v1.json |  | 0.343 |\n| memory_add | P01 · handoff_packet |  | 0.289 |\n| memory_add | F01 · fact |  | 1.839 |\n| memory_add | F02 · fact |  | 2.895 |\n| memory_add | Q01 · open_question |  | 2.328 |\n| memory_add | S01 · standard |  | 0.591 |\n| conversation_add_message | intake |  | 1.166 |\n\n### builder · aa8a0b8a-adee-434b-8b09-7288fd29a573\n\nD01: Map order_ref to order_id for Market X v2. X01: repeating a 422 cannot add a field. Processed 4/12 deliveries. Review pending.\n\n2026-12-26T18:27:50.055Z · 58.406 ms · 255 in / 30 out\n\n| Operation | Target or query | Returned references | ms |\n| --- | --- | --- | --- |\n| context_search | walkthrough Market X webhook observation governing rules incident evidence earlier hypothesis replay safety | knowledge_base, Q01, F02, S01, F01, P01, memory, knowledge_base, [MX-R5], conversation | 5.523 |\n| memory_search | RELAYHEAD[walkthrough] checkpoint | memory, Q01, F02, S01, F01 | 0.594 |\n| memory_get_all | head page 1 |  | 0.231 |\n| artifact_get | ledger v1 |  | 0.254 |\n| conversation_create | builder |  | 2.209 |\n| knowledgebase_search | MX-C2 order_ref version 2 MX-R1 retry only 5xx | [MX-R1], [MX-C2], [MX-R5], [MX-C3], [MX-R4], [MX-C4] | 0.225 |\n| artifact_get | packet v1 |  | 0.381 |\n| memory_add | F03 · fact |  | 0.752 |\n| memory_add | X01 · dead_end |  | 0.725 |\n| memory_add | D01 · decision |  | 1.133 |\n| artifact_put | walkthrough-plan-v1.json |  | 0.374 |\n| memory_promote | F03 |  | 0.808 |\n| memory_add | E01 · decision |  | 3.44 |\n| memory_add | E02 · decision |  | 1.049 |\n| memory_add | E03 · decision |  | 0.671 |\n| memory_add | E04 · decision |  | 2.11 |\n| conversation_add_message | builder |  | 0.336 |\n\n### reviewer · 90266ea6-8865-4584-b252-d562e799e3df\n\nD01 · Why change the mapping?\nMap order_ref to order_id for Market X v2\nThe gateway sent the order number as order_ref. The receiver looked for order_id and rejected it with HTTP 422. Sending the same message again cannot supply that missing field.\nAlternative considered: Increase delivery retries / Accept a missing order reference\nEvidence: F01 · F03 · MX-C2 · MX-R1 · X01 · L01\nSynthetic review: approved. Resumed after 4 deliveries. V01 resolves Q01.\n\n2026-12-26T18:27:50.795Z · 151.087 ms · 103 in / 90 out\n\n| Operation | Target or query | Returned references | ms |\n| --- | --- | --- | --- |\n| context_search | RM[walkthrough/D01] decision why fix alternative checkpoint | D01, E03, memory, memory, E04, E02, E01, Q01, F02, X01 | 9.362 |\n| memory_search | RELAYHEAD[walkthrough] checkpoint | memory, memory, Q01, F02, S01 | 1.671 |\n| memory_get_all | head page 1 |  | 1.274 |\n| artifact_get | ledger v2 |  | 0.451 |\n| artifact_get | packet v1 |  | 5.231 |\n| artifact_get | plan v1 |  | 3.047 |\n| knowledgebase_search | RM[walkthrough/F03] verified observation | F03 | 1.205 |\n| conversation_create | reviewer |  | 0.861 |\n| memory_add | C01 · contradiction_flag |  | 1.963 |\n| memory_add | E05 · decision |  | 0.41 |\n| memory_add | E06 · decision |  | 3.042 |\n| memory_add | E07 · decision |  | 2.323 |\n| memory_add | E08 · decision |  | 5.266 |\n| memory_add | E09 · decision |  | 2.725 |\n| memory_add | E10 · decision |  | 1.19 |\n| memory_add | E11 · decision |  | 2.139 |\n| memory_add | E12 · decision |  | 1.43 |\n| memory_add | V01 · verified_fix |  | 3.686 |\n| memory_add | S02 · standard |  | 7.708 |\n| memory_promote | V01 |  | 5.779 |\n| artifact_put | walkthrough-plan-v2.json |  | 10.399 |\n| conversation_add_message | reviewer |  | 2.468 |\n\n## Artifact references\n\n- Packet v1 `71cc8272546f03329cf02902d3825fd24267b39a424a531fdde65aeb4c0d2a8d`\n- Plan v2 `46bc07192887befb42ccf37c2b1336261af2941ce7920d045b97ccec696c6971`\n- Previous checkpoint `9b1a19703ac576172da8588ee8b5a38b31866fe5b228d1dff6ac0b03db8bd8eb`\n",
+  "label": "OFFLINE MOCK · Synthetic fixture · Rehearsal only. Does not satisfy the Meko requirement."
+}

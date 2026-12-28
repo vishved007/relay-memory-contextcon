@@ -1,0 +1,80 @@
+{"at":"2026-12-26T18:27:49.619Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_search","detail":"RELAYHEAD[walkthrough] checkpoint","ms":2.68,"ok":true,"hits":[]}
+{"at":"2026-12-26T18:27:49.619Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_get_all","detail":"head page 1","ms":0.067,"ok":true}
+{"at":"2026-12-26T18:27:49.620Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"conversation_create","detail":"intake","ms":0.203,"ok":true}
+{"at":"2026-12-26T18:27:49.622Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"knowledgebase_upload_document","detail":"contract.md","ms":0.703,"ok":true}
+{"at":"2026-12-26T18:27:49.624Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"knowledgebase_document_status","detail":"contract.md","ms":0.15,"ok":true}
+{"at":"2026-12-26T18:27:49.624Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"knowledgebase_upload_document","detail":"runbook.md","ms":0.391,"ok":true}
+{"at":"2026-12-26T18:27:49.624Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"knowledgebase_document_status","detail":"runbook.md","ms":0.066,"ok":true}
+{"at":"2026-12-26T18:27:49.626Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"artifact_put","detail":"walkthrough-packet-v1.json","ms":0.343,"ok":true}
+{"at":"2026-12-26T18:27:49.628Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_add","detail":"P01 · handoff_packet","ms":0.289,"ok":true}
+{"at":"2026-12-26T18:27:49.631Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_add","detail":"F01 · fact","ms":1.839,"ok":true}
+{"at":"2026-12-26T18:27:49.634Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_add","detail":"F02 · fact","ms":2.895,"ok":true}
+{"at":"2026-12-26T18:27:49.638Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_add","detail":"Q01 · open_question","ms":2.328,"ok":true}
+{"at":"2026-12-26T18:27:49.639Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_add","detail":"S01 · standard","ms":0.591,"ok":true}
+{"at":"2026-12-26T18:27:49.640Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"conversation_add_message","detail":"intake","ms":1.166,"ok":true}
+{"at":"2026-12-26T18:27:49.641Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_search","detail":"RELAYHEAD[walkthrough] checkpoint","ms":0.584,"ok":true,"hits":["Q01","F02","S01","F01","P01"]}
+{"at":"2026-12-26T18:27:49.641Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_get_all","detail":"head page 1","ms":0.07,"ok":true}
+{"at":"2026-12-26T18:27:49.651Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"artifact_put","detail":"walkthrough-ledger-v1.json","ms":3.323,"ok":true}
+{"at":"2026-12-26T18:27:49.652Z","session":"da29c3a4-cca7-4ad2-9e39-63308c347eba","command":"intake","tool":"memory_add","detail":"checkpoint v1","ms":0.796,"ok":true}
+{"at":"2026-12-26T18:27:50.064Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"context_search","detail":"walkthrough Market X webhook observation governing rules incident evidence earlier hypothesis replay safety","ms":5.523,"ok":true,"hits":["knowledge_base","Q01","F02","S01","F01","P01","memory","knowledge_base","[MX-R5]","conversation"]}
+{"at":"2026-12-26T18:27:50.068Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_search","detail":"RELAYHEAD[walkthrough] checkpoint","ms":0.594,"ok":true,"hits":["memory","Q01","F02","S01","F01"]}
+{"at":"2026-12-26T18:27:50.068Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_get_all","detail":"head page 1","ms":0.231,"ok":true}
+{"at":"2026-12-26T18:27:50.069Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"artifact_get","detail":"ledger v1","ms":0.254,"ok":true}
+{"at":"2026-12-26T18:27:50.086Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"conversation_create","detail":"builder","ms":2.209,"ok":true}
+{"at":"2026-12-26T18:27:50.087Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"knowledgebase_search","detail":"MX-C2 order_ref version 2 MX-R1 retry only 5xx","ms":0.225,"ok":true,"hits":["[MX-R1]","[MX-C2]","[MX-R5]","[MX-C3]","[MX-R4]","[MX-C4]"]}
+{"at":"2026-12-26T18:27:50.087Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"artifact_get","detail":"packet v1","ms":0.381,"ok":true}
+{"at":"2026-12-26T18:27:50.092Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_add","detail":"F03 · fact","ms":0.752,"ok":true}
+{"at":"2026-12-26T18:27:50.093Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_add","detail":"X01 · dead_end","ms":0.725,"ok":true}
+{"at":"2026-12-26T18:27:50.100Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_add","detail":"D01 · decision","ms":1.133,"ok":true}
+{"at":"2026-12-26T18:27:50.101Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"artifact_put","detail":"walkthrough-plan-v1.json","ms":0.374,"ok":true}
+{"at":"2026-12-26T18:27:50.102Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_promote","detail":"F03","ms":0.808,"ok":true}
+{"at":"2026-12-26T18:27:50.106Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_add","detail":"E01 · decision","ms":3.44,"ok":true}
+{"at":"2026-12-26T18:27:50.108Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_add","detail":"E02 · decision","ms":1.049,"ok":true}
+{"at":"2026-12-26T18:27:50.109Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_add","detail":"E03 · decision","ms":0.671,"ok":true}
+{"at":"2026-12-26T18:27:50.111Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_add","detail":"E04 · decision","ms":2.11,"ok":true}
+{"at":"2026-12-26T18:27:50.112Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"conversation_add_message","detail":"builder","ms":0.336,"ok":true}
+{"at":"2026-12-26T18:27:50.113Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_search","detail":"RELAYHEAD[walkthrough] checkpoint","ms":0.21,"ok":true,"hits":["memory","Q01","F02","S01","F01"]}
+{"at":"2026-12-26T18:27:50.113Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_get_all","detail":"head page 1","ms":0.084,"ok":true}
+{"at":"2026-12-26T18:27:50.127Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"artifact_put","detail":"walkthrough-ledger-v2.json","ms":3.847,"ok":true}
+{"at":"2026-12-26T18:27:50.130Z","session":"aa8a0b8a-adee-434b-8b09-7288fd29a573","command":"builder","tool":"memory_add","detail":"checkpoint v2","ms":2.842,"ok":true}
+{"at":"2026-12-26T18:27:50.811Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"context_search","detail":"RM[walkthrough/D01] decision why fix alternative checkpoint","ms":9.362,"ok":true,"hits":["D01","E03","memory","memory","E04","E02","E01","Q01","F02","X01"]}
+{"at":"2026-12-26T18:27:50.815Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_search","detail":"RELAYHEAD[walkthrough] checkpoint","ms":1.671,"ok":true,"hits":["memory","memory","Q01","F02","S01"]}
+{"at":"2026-12-26T18:27:50.816Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_get_all","detail":"head page 1","ms":1.274,"ok":true}
+{"at":"2026-12-26T18:27:50.819Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"artifact_get","detail":"ledger v2","ms":0.451,"ok":true}
+{"at":"2026-12-26T18:27:50.848Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"artifact_get","detail":"packet v1","ms":5.231,"ok":true}
+{"at":"2026-12-26T18:27:50.855Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"artifact_get","detail":"plan v1","ms":3.047,"ok":true}
+{"at":"2026-12-26T18:27:50.857Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"knowledgebase_search","detail":"RM[walkthrough/F03] verified observation","ms":1.205,"ok":true,"hits":["F03"]}
+{"at":"2026-12-26T18:27:50.860Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"conversation_create","detail":"reviewer","ms":0.861,"ok":true}
+{"at":"2026-12-26T18:27:50.865Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"C01 · contradiction_flag","ms":1.963,"ok":true}
+{"at":"2026-12-26T18:27:50.866Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"E05 · decision","ms":0.41,"ok":true}
+{"at":"2026-12-26T18:27:50.870Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"E06 · decision","ms":3.042,"ok":true}
+{"at":"2026-12-26T18:27:50.873Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"E07 · decision","ms":2.323,"ok":true}
+{"at":"2026-12-26T18:27:50.880Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"E08 · decision","ms":5.266,"ok":true}
+{"at":"2026-12-26T18:27:50.884Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"E09 · decision","ms":2.725,"ok":true}
+{"at":"2026-12-26T18:27:50.891Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"E10 · decision","ms":1.19,"ok":true}
+{"at":"2026-12-26T18:27:50.895Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"E11 · decision","ms":2.139,"ok":true}
+{"at":"2026-12-26T18:27:50.900Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"E12 · decision","ms":1.43,"ok":true}
+{"at":"2026-12-26T18:27:50.907Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"V01 · verified_fix","ms":3.686,"ok":true}
+{"at":"2026-12-26T18:27:50.915Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"S02 · standard","ms":7.708,"ok":true}
+{"at":"2026-12-26T18:27:50.924Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_promote","detail":"V01","ms":5.779,"ok":true}
+{"at":"2026-12-26T18:27:50.939Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"artifact_put","detail":"walkthrough-plan-v2.json","ms":10.399,"ok":true}
+{"at":"2026-12-26T18:27:50.945Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"conversation_add_message","detail":"reviewer","ms":2.468,"ok":true}
+{"at":"2026-12-26T18:27:50.947Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_search","detail":"RELAYHEAD[walkthrough] checkpoint","ms":1.105,"ok":true,"hits":["memory","memory","Q01","F02","S01"]}
+{"at":"2026-12-26T18:27:50.947Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_get_all","detail":"head page 1","ms":0.188,"ok":true}
+{"at":"2026-12-26T18:27:50.996Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"artifact_put","detail":"walkthrough-ledger-v3.json","ms":2.689,"ok":true}
+{"at":"2026-12-26T18:27:50.998Z","session":"90266ea6-8865-4584-b252-d562e799e3df","command":"resume","tool":"memory_add","detail":"checkpoint v3","ms":1.857,"ok":true}
+{"at":"2026-12-26T18:27:51.680Z","session":"8872173a-8dd6-4387-9a88-e4248f53be7c","command":"replay","tool":"memory_search","detail":"RELAYHEAD[walkthrough] checkpoint","ms":14.192,"ok":true,"hits":["memory","memory","memory","Q01","F02"]}
+{"at":"2026-12-26T18:27:51.684Z","session":"8872173a-8dd6-4387-9a88-e4248f53be7c","command":"replay","tool":"memory_get_all","detail":"head page 1","ms":3.207,"ok":true}
+{"at":"2026-12-26T18:27:51.691Z","session":"8872173a-8dd6-4387-9a88-e4248f53be7c","command":"replay","tool":"artifact_get","detail":"ledger v3","ms":2.824,"ok":true}
+{"at":"2026-12-26T18:27:51.739Z","session":"8872173a-8dd6-4387-9a88-e4248f53be7c","command":"replay","tool":"artifact_get","detail":"packet v1","ms":1.817,"ok":true}
+{"at":"2026-12-26T18:27:51.749Z","session":"8872173a-8dd6-4387-9a88-e4248f53be7c","command":"replay","tool":"artifact_get","detail":"plan v2","ms":0.812,"ok":true}
+{"at":"2026-12-26T18:27:52.868Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"memory_search","detail":"RELAYHEAD[walkthrough] checkpoint","ms":14.017,"ok":true,"hits":["memory","memory","memory","Q01","F02"]}
+{"at":"2026-12-26T18:27:52.873Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"memory_get_all","detail":"head page 1","ms":1.719,"ok":true}
+{"at":"2026-12-26T18:27:52.879Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"artifact_get","detail":"ledger v3","ms":3.457,"ok":true}
+{"at":"2026-12-26T18:27:52.929Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"artifact_get","detail":"packet v1","ms":0.422,"ok":true}
+{"at":"2026-12-26T18:27:52.941Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"artifact_get","detail":"plan v2","ms":1.418,"ok":true}
+{"at":"2026-12-26T18:27:52.948Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"context_search","detail":"Why map order_ref to order_id instead of increasing retries on HTTP 422?","ms":4.079,"ok":true,"hits":["conversation","D01","F01"]}
+{"at":"2026-12-26T18:27:52.957Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"context_search","detail":"Which decision skips the duplicate delivery of pay-a?","ms":6.073,"ok":true,"hits":["E02","E04","E06"]}
+{"at":"2026-12-26T18:27:52.961Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"context_search","detail":"What happened when the two references disagreed?","ms":3.265,"ok":true,"hits":["E03","[MX-R2]","F02"]}
+{"at":"2026-12-26T18:27:52.966Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"context_search","detail":"How was a pending capture handled?","ms":4.103,"ok":true,"hits":["E05","P01","conversation"]}
+{"at":"2026-12-26T18:27:52.968Z","session":"34365157-7fc3-488a-975c-afa12f1c5581","command":"metrics","tool":"context_search","detail":"Did we keep version 1 orders working?","ms":1.226,"ok":true,"hits":["[MX-R4]","Q01","S01"]}
